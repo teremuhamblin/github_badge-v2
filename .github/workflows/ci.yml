@@ -2,12 +2,24 @@ name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Validation du site et des badges
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Run script
-        run: echo "Workflow OK"
+      - uses: actions/checkout@v7
+      - name: Vérifier les fichiers essentiels
+        run: |
+          for f in README.md LICENSE index.html CHANGELOG.md; do
+            [ -f "$f" ] || { echo "::error::$f manquant"; exit 1; }
+          done
+          grep -q "teremuhamblin/github_badge-v2" README.md || { echo "::error::Badges README incorrects"; exit 1; }
+          echo "GitHub Actions OK"
